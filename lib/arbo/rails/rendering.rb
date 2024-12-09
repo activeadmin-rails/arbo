@@ -2,8 +2,8 @@ module Arbo
   module Rails
     module Rendering
 
-      def render(*args)
-        rendered = helpers.render(*args)
+      def render(*args, &block)
+        rendered = helpers.render(*args, &block)
         case rendered
         when Arbo::Context
           current_arbo_element.add_child rendered

@@ -34,6 +34,10 @@ class TestController < ActionController::Base
   def render_page_with_helpers
     render "arbo/page_with_helpers"
   end
+
+  def render_with_block
+    render "arbo/page_with_render_with_block"
+  end
 end
 
 
@@ -94,5 +98,15 @@ EOS
 <a href="/link_path">  <i class=\"link-class\">Link text</i>
 </a><span>at end</span>
 EOS
+  end
+
+  it "should render with a block" do
+    get "/test/render_with_block"
+    expect(response).to be_successful
+    expect(body).to eq <<~HTML
+      <h1>Before Render</h1>
+      Hello from a render block
+      <h2>After Render</h2>
+    HTML
   end
 end
