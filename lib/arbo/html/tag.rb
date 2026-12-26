@@ -89,7 +89,7 @@ module Arbo
         case list
         when ClassList
           list
-        when String
+        when String, Symbol
           set_attribute(:class, ClassList.build_from_string(list))
         else
           set_attribute(:class, ClassList.new)

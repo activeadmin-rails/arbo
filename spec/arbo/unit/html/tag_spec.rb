@@ -110,6 +110,12 @@ describe Arbo::HTML::Tag do
       expect(tag.class_list.size).to eq(2)
     end
 
+    it "should create a class list from a symbol" do
+      tag.build(class: :first)
+      tag.add_class "second"
+      expect(tag.class_names).to eq("first second")
+    end
+
   end
 
   describe "#render_in" do
