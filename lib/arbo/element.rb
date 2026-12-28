@@ -147,9 +147,9 @@ module Arbo
 
     # Rendering strategy that visits all elements and appends output to a buffer.
     def render_in(context = arbo_context)
-      children.collect do |element|
-        element.render_in_or_to_s(context)
-      end.join('')
+      render_to_buffer(context) do
+        children.each { |element| element.render_in_or_to_s(context) }
+      end
     end
 
     # Use render_in to render element unless closer ancestor overrides :to_s only.
@@ -177,6 +177,34 @@ module Arbo
     alias_method :to_a, :to_ary
 
     private
+
+    # Yields the context's output buffer for the element to append its HTML to.
+    #
+    # The outermost call for a buffer returns the HTML that was appended.
+    # Calls nested within it, for the element's descendants, return an empty
+    # string: taking a slice of the buffer shares its memory, so the next
+    # append copies the whole buffer, and doing that for every element makes
+    # rendering quadratic.
+    def render_to_buffer(context)
+      buffer = context.output_buffer
+      root = arbo_context
+      outer = root.rendering_buffer
+
+      if outer.equal?(buffer)
+        yield buffer
+        return ActiveSupport::SafeBuffer.new
+      end
+
+      position = buffer.length
+      root.rendering_buffer = buffer
+      begin
+        yield buffer
+      ensure
+        root.rendering_buffer = outer
+      end
+
+      buffer.to_str[position..].html_safe
+    end
 
     # Resets the Elements children
     def clear_children!

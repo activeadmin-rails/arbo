@@ -107,6 +107,12 @@ module Arbo
       @output_buffer ||= ActiveSupport::SafeBuffer.new
     end
 
+    # The output buffer that the elements of this context are being rendered
+    # into, if any. See Element#render_to_buffer.
+    #
+    # @api private
+    attr_accessor :rendering_buffer
+
     private
 
 
