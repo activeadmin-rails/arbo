@@ -18,8 +18,7 @@ Gem::Specification.new do |s|
   s.executables   = `git ls-files -- bin/*`.split("\n").map{ |f| File.basename(f) }
   s.require_paths = ["lib"]
 
-  s.required_ruby_version = '>= 2.5'
+  s.required_ruby_version = '>= 3.3'
 
   s.add_dependency("activesupport", ">= 3.0.0")
-  s.add_dependency("ruby2_keywords", ">= 0.0.2")
 end

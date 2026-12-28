@@ -1,5 +1,4 @@
 require 'arbo/element'
-require 'ruby2_keywords'
 
 module Arbo
 

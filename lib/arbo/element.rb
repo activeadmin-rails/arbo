@@ -1,7 +1,6 @@
 require 'arbo/element/builder_methods'
 require 'arbo/element/proxy'
 require 'arbo/element_collection'
-require 'ruby2_keywords'
 
 module Arbo
 
