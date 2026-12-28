@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.2 [☰](https://github.com/activeadmin-rails/arbo/compare/v1.3.1...v1.3.2)
+
+* Use a gem specific deprecator, `ActiveSupport::Deprecation.warn` is no longer allowed. By [@varyonic][]
+* Require Ruby 3.3 or later. By [@varyonic][]
+* Drop dependency on ruby2_keywords. [#578][] by [@Earlopain][]
+* Forward blocks passed to `render`, e.g. for ViewComponent slots. [#644][] by [@budu][]
+* Restore the current element if a block raises. [#700][] by [@drcapulet][]
+* Preserve the current element when `within(nil)` raises. [#757][] by [@javierjulio][]
+* Replace characters that are not allowed in attribute names with `_`. [#762][] by [@tagliala][]
+* Forward blocks to `label` and `select` and keyword arguments to all form builder methods in `form_for`. [#766][] by [@vikashagarwal][]
+* Preserve CSS classes passed as symbols. [#768][] by [@vikashagarwal][]
+
 ## 1.3.1 [☰](https://github.com/varyonic/arbo/compare/v1.3.0...v1.3.1)
 
 * Fix patch of ActionView capture: OutputBuffer. [#5] by [@varyonic]
@@ -84,6 +96,13 @@ Initial release and extraction from Active Admin
 [#110]: https://github.com/activeadmin/arbre/pull/110
 [#205]: https://github.com/activeadmin/arbre/pull/205
 [#451]: https://github.com/activeadmin/arbre/pull/451
+[#578]: https://github.com/activeadmin/arbre/pull/578
+[#644]: https://github.com/activeadmin/arbre/pull/644
+[#700]: https://github.com/activeadmin/arbre/pull/700
+[#757]: https://github.com/activeadmin/arbre/pull/757
+[#762]: https://github.com/activeadmin/arbre/pull/762
+[#766]: https://github.com/activeadmin/arbre/pull/766
+[#768]: https://github.com/activeadmin/arbre/pull/768
 
 [#1]: https://github.com/varyonic/arbo/pull/1
 [#2]: https://github.com/varyonic/arbo/pull/2
@@ -105,3 +124,9 @@ Initial release and extraction from Active Admin
 [@seanlinsley]: https://github.com/seanlinsley
 [@timoschilling]: https://github.com/timoschilling
 [@varyonic]: https://github.com/varyonic
+[@budu]: https://github.com/budu
+[@drcapulet]: https://github.com/drcapulet
+[@Earlopain]: https://github.com/Earlopain
+[@javierjulio]: https://github.com/javierjulio
+[@tagliala]: https://github.com/tagliala
+[@vikashagarwal]: https://github.com/vikashagarwal
