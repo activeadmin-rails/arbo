@@ -21,10 +21,14 @@ module Arbo
       end.join('').html_safe
     end
 
-    def render_in(context)
-      self.collect do |element|
-        element.render_in(context)
-      end.join('').html_safe
+    # Returns the HTML of the elements.
+    def render_in(view_context = nil)
+      Element::LegacyRenderContext.render(view_context) { |buffer| render_to(buffer) }
+    end
+
+    # Appends the HTML of the elements to the buffer.
+    def render_to(buffer)
+      each { |element| element.render_to_or_render_in(buffer) }
     end
   end
 

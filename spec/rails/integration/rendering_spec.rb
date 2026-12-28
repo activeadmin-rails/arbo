@@ -38,6 +38,15 @@ class TestController < ActionController::Base
   def render_with_block
     render "arbo/page_with_render_with_block"
   end
+
+  def render_erb_with_renderable
+    @renderable = Arbo::Context.new { h1 "Hello from a renderable" }
+    render "erb/page_with_renderable"
+  end
+
+  def render_renderable
+    render Arbo::Context.new { h1 "Hello from a renderable" }
+  end
 end
 
 
@@ -108,5 +117,21 @@ EOS
       Hello from a render block
       <h2>After Render</h2>
     HTML
+  end
+
+  it "should render an element passed to render in an erb template once" do
+    get "/test/render_erb_with_renderable"
+    expect(response).to be_successful
+    expect(body).to eq <<~HTML
+      <p>Before</p>
+      <h1>Hello from a renderable</h1>
+      <p>After</p>
+    HTML
+  end
+
+  it "should render an element passed to render in a controller" do
+    get "/test/render_renderable"
+    expect(response).to be_successful
+    expect(body).to eq "<h1>Hello from a renderable</h1>\n"
   end
 end

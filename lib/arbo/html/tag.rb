@@ -100,8 +100,26 @@ module Arbo
         indent(opening_tag, content, closing_tag).html_safe
       end
 
-      def render_in(context = arbo_context)
-        indent_in_context(context)
+      def render_to(buffer)
+        spaces = ' ' * indent_level * INDENT_SIZE
+
+        if no_child? || child_is_text?
+          if self_closing_tag?
+            buffer << spaces << opening_tag.sub( />$/, '/>' ).html_safe
+          else
+            # one line
+            buffer << spaces << opening_tag.html_safe
+            children.render_to(buffer)
+            buffer << closing_tag.html_safe
+          end
+        else
+          # multiple lines
+          buffer << spaces << opening_tag.html_safe << "\n"
+          children.render_to(buffer)
+          buffer << spaces << closing_tag.html_safe
+        end
+
+        buffer << "\n"
       end
 
       private
@@ -138,32 +156,6 @@ module Arbo
         html << "\n"
 
         html
-      end
-
-      def indent_in_context(context)
-        spaces = ' ' * indent_level * INDENT_SIZE
-
-        pos = context.output_buffer.length
-
-        if no_child? || child_is_text?
-          if self_closing_tag?
-            context.output_buffer << spaces << opening_tag.sub( />$/, '/>' ).html_safe
-          else
-            # one line
-            context.output_buffer << spaces << opening_tag.html_safe
-            children.render_in(context)
-            context.output_buffer << closing_tag.html_safe
-          end
-        else
-          # multiple lines
-          context.output_buffer << spaces << opening_tag.html_safe << "\n"
-          children.render_in(context)
-          context.output_buffer << spaces << closing_tag.html_safe
-        end
-
-        context.output_buffer << "\n"
-
-        context.output_buffer.to_str[pos..].html_safe
       end
 
       def self_closing_tag?

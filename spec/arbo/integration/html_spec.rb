@@ -6,7 +6,7 @@ describe Arbo do
   let(:assigns){ {} }
 
   def output_buffer(actx)
-    actx.render_in(actx) && actx.output_buffer
+    actx.render_in
   end
 
   it "should render a single element" do

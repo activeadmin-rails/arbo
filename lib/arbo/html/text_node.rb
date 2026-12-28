@@ -34,8 +34,8 @@ module Arbo
         ERB::Util.html_escape(@content.to_s)
       end
 
-      def render_in(context)
-        to_s.tap { |s| context.output_buffer << s }
+      def render_to(buffer)
+        buffer << to_s
       end
     end
 

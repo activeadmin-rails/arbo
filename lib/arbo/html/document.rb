@@ -19,10 +19,9 @@ module Arbo
         doctype + super
       end
 
-      def render_in(context = arbo_context)
-        context.output_buffer << doctype
+      def render_to(buffer)
+        buffer << doctype
         super
-        context.output_buffer
       end
 
     end

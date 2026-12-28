@@ -103,8 +103,19 @@ module Arbo
     end
     alias_method :within, :with_current_arbo_element
 
+    # @deprecated Override #render_to, which is given the buffer, instead of
+    #   #render_in.
     def output_buffer
-      @output_buffer ||= ActiveSupport::SafeBuffer.new
+      Arbo.deprecator.warn("Arbo::Context#output_buffer is deprecated, override #render_to instead of #render_in")
+      legacy_output_buffer
+    end
+
+    # The output buffer for a deprecated override of render_in that is called
+    # directly, rather than to render a tree.
+    #
+    # @api private
+    def legacy_output_buffer
+      @legacy_output_buffer ||= ActiveSupport::SafeBuffer.new
     end
 
     private
@@ -116,7 +127,7 @@ module Arbo
       if defined?(@cached_html)
         @cached_html
       else
-        html = render_in(self)
+        html = render_in
         @cached_html = html if html.length > 0
         html
       end

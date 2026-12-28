@@ -86,10 +86,8 @@ module Arbo
           children.to_s
         end
 
-        def render_in(context)
-          children.collect do |element|
-            element.render_in_or_to_s(context)
-          end.join('')
+        def render_to(buffer)
+          children.each { |element| element.render_to_or_to_s(buffer) }
         end
 
       end

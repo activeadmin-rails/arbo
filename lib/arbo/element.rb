@@ -1,3 +1,4 @@
+require 'delegate'
 require 'arbo/element/builder_methods'
 require 'arbo/element/proxy'
 require 'arbo/element_collection'
@@ -6,6 +7,38 @@ module Arbo
 
   class Element
     include BuilderMethods
+
+    # The context passed to a deprecated override of render_in for an element
+    # within a tree: the Arbo context, with the buffer being rendered to as
+    # its output buffer.
+    #
+    # @api private
+    class LegacyRenderContext < SimpleDelegator
+      attr_reader :output_buffer
+
+      def initialize(arbo_context, output_buffer)
+        super(arbo_context)
+        @output_buffer = output_buffer
+      end
+
+      # Yields a buffer to render to and returns its HTML.
+      #
+      # A deprecated override of render_in passes its context on to render its
+      # children, and expects their HTML in the output buffer of the context.
+      # That is a LegacyRenderContext within a tree, or the Arbo context if
+      # the override was called directly.
+      def self.render(context)
+        if context.is_a?(self)
+          yield context.output_buffer
+          return ActiveSupport::SafeBuffer.new
+        end
+
+        html = ActiveSupport::SafeBuffer.new
+        yield html
+        context.legacy_output_buffer << html if context.is_a?(Context)
+        html
+      end
+    end
 
     attr_reader :parent
     attr_reader :children, :arbo_context
@@ -141,25 +174,59 @@ module Arbo
     end
 
     def to_s
-      Arbo.deprecator.warn("#render_in should be defined for rendering #{method_owner(:to_s)} instead of #to_s")
+      Arbo.deprecator.warn("#render_to should be defined for rendering #{method_owner(:to_s)} instead of #to_s")
       content
     end
 
-    # Rendering strategy that visits all elements and appends output to a buffer.
-    def render_in(context = arbo_context)
-      children.collect do |element|
-        element.render_in_or_to_s(context)
-      end.join('')
+    # Renders the element and returns its HTML, leaving the output buffer of
+    # the view context alone. This is the interface Action View expects of an
+    # object passed to +render+.
+    #
+    # Subclasses customize rendering by overriding #render_to, not this method.
+    def render_in(view_context = nil)
+      LegacyRenderContext.render(view_context) { |buffer| render_to(buffer) }
     end
 
-    # Use render_in to render element unless closer ancestor overrides :to_s only.
-    def render_in_or_to_s(context)
-      if method_distance(:render_in) <= method_distance(:to_s)
-        render_in(context)
+    # Appends the HTML of the element to the buffer.
+    def render_to(buffer)
+      children.each { |element| element.render_to_or_to_s(buffer) }
+    end
+
+    # Appends the element to the buffer with render_to, unless a closer
+    # ancestor overrides only the deprecated render_in.
+    #
+    # @api private
+    def render_to_or_render_in(buffer)
+      if method_owner(:render_in) == Element || method_distance(:render_to) <= method_distance(:render_in)
+        render_to(buffer)
       else
-        Arbo.deprecator.warn("#render_in should be defined for rendering #{method_owner(:to_s)} instead of #to_s")
-        to_s.tap { |s| context.output_buffer << s }
+        Arbo.deprecator.warn("#render_to should be defined for rendering #{method_owner(:render_in)} instead of #render_in")
+        length = buffer.length
+        html = render_in(LegacyRenderContext.new(arbo_context, buffer))
+        # An override either appended to the buffer or returned its HTML.
+        buffer << html if buffer.length == length && !html.equal?(buffer)
       end
+    end
+
+    # As render_to_or_render_in, unless a closer ancestor overrides only to_s.
+    #
+    # @api private
+    def render_to_or_to_s(buffer)
+      if [method_distance(:render_to), method_distance(:render_in)].min <= method_distance(:to_s)
+        render_to_or_render_in(buffer)
+      else
+        Arbo.deprecator.warn("#render_to should be defined for rendering #{method_owner(:to_s)} instead of #to_s")
+        buffer << to_s
+      end
+    end
+
+    # Appends the element to the output buffer of the context passed to a
+    # deprecated override of render_in, which may render its children with this.
+    #
+    # @deprecated Override #render_to and use #render_to_or_to_s instead.
+    def render_in_or_to_s(context)
+      Arbo.deprecator.warn("#render_in_or_to_s is deprecated, override #render_to and use #render_to_or_to_s instead")
+      LegacyRenderContext.render(context) { |buffer| render_to_or_to_s(buffer) }
     end
 
     def +(element)
