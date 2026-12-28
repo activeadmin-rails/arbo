@@ -126,5 +126,81 @@ describe Arbo::HTML::Tag do
 
       expect(html).to eq "<tag id=\"my_id\">Hello World</tag>\n"
     end
+
+    it "returns only the html of this render when the buffer has content" do
+      context = Arbo::Context.new
+      context.output_buffer << "before"
+
+      expect(tag.render_in(context)).to eq "<tag id=\"my_id\">Hello World</tag>\n"
+      expect(context.output_buffer).to eq "before<tag id=\"my_id\">Hello World</tag>\n"
+    end
+
+    it "returns html safe html" do
+      expect(tag.render_in(Arbo::Context.new)).to be_html_safe
+    end
+
+    context "with nested tags" do
+      let(:returned) { [] }
+      let(:context) do
+        returned = self.returned
+        recorder = Class.new(Arbo::HTML::Div) do
+          def tag_name = "div"
+          define_method(:render_in) { |context| super(context).tap { |html| returned << html } }
+        end
+
+        Arbo::Context.new do
+          section { insert_tag(recorder) { span "Hello" } }
+        end
+      end
+      let(:html) { "<section>\n  <div>\n    <span>Hello</span>\n  </div>\n</section>\n" }
+
+      it "returns the html of the whole tree from the outermost call" do
+        expect(context.render_in(context)).to eq html
+        expect(context.output_buffer).to eq html
+      end
+
+      it "does not copy the buffer for nested tags" do
+        context.render_in(context)
+
+        expect(returned).to eq [""]
+      end
+
+      it "returns the html of a nested tag rendered into another buffer" do
+        returned = self.returned
+        other = Arbo::Context.new
+        nested = context.children.first.children.first
+        renderer = Class.new(Arbo::HTML::Span) do
+          def tag_name = "span"
+          define_method(:render_in) do |context|
+            returned << nested.render_in(other)
+            super(context)
+          end
+        end
+        context.children.first.add_child renderer.new(context)
+
+        context.render_in(context)
+
+        expect(returned.last).to eq "  <div>\n    <span>Hello</span>\n  </div>\n"
+        expect(other.output_buffer).to eq returned.last
+      end
+
+      it "returns html again after a render that raised" do
+        failing = Class.new(Arbo::HTML::Span) do
+          def tag_name = "span"
+
+          def render_in(context)
+            raise "failed" unless @raised
+
+            super
+          ensure
+            @raised = true
+          end
+        end
+        context.children.first.add_child failing.new(context)
+
+        expect { context.render_in(context) }.to raise_error("failed")
+        expect(context.render_in(context)).to eq html.sub("</section>", "  <span></span>\n</section>")
+      end
+    end
   end
 end
