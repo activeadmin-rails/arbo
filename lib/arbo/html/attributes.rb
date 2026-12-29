@@ -33,7 +33,12 @@ module Arbo
         accumulator
       end
 
+      # Empty strings are meaningful attribute values (e.g. alt=""), so
+      # only nil, false, and empty collections (such as an empty class
+      # list) are omitted.
       def value_empty?(value)
+        return false if value.is_a?(String)
+
         value.respond_to?(:empty?) ? value.empty? : !value
       end
 
